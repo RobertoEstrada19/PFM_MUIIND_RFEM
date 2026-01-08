@@ -2,7 +2,7 @@
 
 Sistema de visión artificial 3D desarrollado en C# y HALCON para la detección, 
 identificación y estimación de la pose espacial de piezas de fundición a partir
-de nubes de puntos capturadas mediante un escáner 3D industrial MotionCam-3D de Photoneo.
+de nubes de puntos capturadas mediante un escáner 3D industrial MotionCam 3D de Photoneo.
 
 El sistema está diseñado para operar en entornos no deterministas, donde las 
 piezas presentan posiciones y orientaciones aleatorias, y genera información geométrica 
@@ -69,7 +69,7 @@ Para ejecutar el sistema es necesario:
 - Sensor previamente calibrado en un sistema de coordenadas conocido
 - Configuración válida del dispositivo y del usuario (UserSet)
 - Entorno HALCON correctamente instalado y licenciado
-- SDK del sensor 3D instalado y operativo
+- SDK del sensor 3D instalado y operativo (PhoXi Control)
 - Visual Studio con soporte para C#
 
 Las librerías propietarias no se incluyen en este repositorio por motivos de licencia.
