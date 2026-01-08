@@ -1,0 +1,20 @@
+ply
+format ascii 1.0
+comment Created by Open3D
+element vertex 9
+property double x
+property double y
+property double z
+property uchar red
+property uchar green
+property uchar blue
+end_header
+-35.6045 34.6067 -9.35844 128 128 128
+-27.1132 31.6906 4.71368 128 128 128
+-40.1259 32.8694 16.6197 128 128 128
+-56.4928 35.9121 2.38429 128 128 128
+-45.471 32.6931 -18.2683 128 128 128
+-46.0256 -4.20627 -37.222 128 128 128
+-38.4638 2.41795 -36.4803 128 128 128
+-47.1409 21.1101 -30.861 128 128 128
+-17.7098 11.5 -20.8615 128 128 128

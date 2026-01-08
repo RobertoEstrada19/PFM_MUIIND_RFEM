@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="24.11.2.0">
+<procedure name="main">
+<interface/>
+<body>
+<c></c>
+<l>dev_close_window ()</l>
+<l>dev_open_window_fit_size (0, 0, 800, 600, -1, -1, WindowHandle)</l>
+<c></c>
+<c>* -------------------------------------------------------------</c>
+<c>* CARGAR EL ARCHIVO STL DE REFERENCIA</c>
+<c>* -------------------------------------------------------------</c>
+<c></c>
+<l>file_name_model_3d := 'C:/Users/roberto.estrada/OneDrive/BETSAIDE/Proyecto_Vision/PROYECTO_TFM_MUIIND - HALCON/Prisma.stl'</l>
+<c></c>
+<c>*if the parameter is set to 'mm', all units in the file are assumed to have the unit 'mm' and are transformed into the usual HALCON-internal unit 'm' by multiplication with 0.001</c>
+<l>units := 'mm'</l>
+<c></c>
+<c>*Obtenemos modelo 3D del objeto → Pre sirve para mostrar y transformar</c>
+<l>read_object_model_3d (file_name_model_3d, units, [], [], Hexagono_pre, Status1)</l>
+<c>* Status → contains information about the number of 3D faces that were read </c>
+<c></c>
+<c>*Centramos en el origen</c>
+<l>get_object_model_3d_params (Hexagono_pre, 'bounding_box1', BoundingBox_HexagonoSTL)</l>
+<c></c>
+<l>CenterX := (BoundingBox_HexagonoSTL[0] + BoundingBox_HexagonoSTL[3]) / 2</l>
+<l>CenterY := (BoundingBox_HexagonoSTL[1] + BoundingBox_HexagonoSTL[4]) / 2</l>
+<l>CenterZ := (BoundingBox_HexagonoSTL[2] + BoundingBox_HexagonoSTL[5]) / 2</l>
+<c></c>
+<l>hom_mat3d_identity (HomMat)</l>
+<l>hom_mat3d_translate (HomMat, -CenterX, -CenterY, -CenterZ, HomMatTrans)</l>
+<c></c>
+<l>* affine_trans_object_model_3d (Hexagono_pre, HomMatTrans, Hexagono_pre)</l>
+<c></c>
+<c>*Post sirve para buscar dentro de la escena</c>
+<l>create_surface_model (Hexagono_pre, 0.03, ['model_invert_normals'], ['true'], Hexagono_post)</l>
+<c></c>
+<c>* -------------------------------------------------------------</c>
+<c>* CARGAR EL ARCHIVO STL DE REFERENCIA CON MAZAROTA</c>
+<c>* -------------------------------------------------------------</c>
+<c></c>
+<l>file_name_model_3d_Peripherals := 'C:/Users/roberto.estrada/OneDrive/BETSAIDE/Proyecto_Vision/PROYECTO_TFM_MUIIND - HALCON/Hexagono.stl'</l>
+<l>units_Peripherals := 'mm'</l>
+<c></c>
+<c>*Obtenemos modelo 3D del objeto → Pre sirve para mostrar y transformar</c>
+<l>read_object_model_3d (file_name_model_3d_Peripherals, units_Peripherals, [], [], Hexagono_pre_Peripherals, Status1_Peripherals)</l>
+<c></c>
+<c>*Post sirve para buscar dentro de la escena</c>
+<l>create_surface_model (Hexagono_pre_Peripherals, 0.03, 'model_invert_normals', 'true', Hexagono_post_Peripherals)</l>
+<c></c>
+<c>* -------------------------------------------------------------</c>
+<c>* CARGAR EL ARCHIVO DE PUNTOS SELECCIONADOS PARA VISUALIZACIÓN</c>
+<c>* -------------------------------------------------------------</c>
+<l>file_name_model_3d_points := 'C:/Users/roberto.estrada/OneDrive/BETSAIDE/Proyecto_Vision/PROYECTO_TFM - MUIIND - VISUAL STUDIO/Code_Integration_VS/Archivos de Soporte/Puntos_Seleccionados.ply'</l>
+<l>units_points := 'mm'</l>
+<c></c>
+<c>*Pre sirve para mostrar y transformar</c>
+<l>read_object_model_3d(file_name_model_3d_points, units_points, [], [], puntos_Seleccionados_Hexagono_pre, Status1) </l>
+<l>*visualize_object_model_3d (WindowHandle, [puntos_Seleccionados_Hexagono_pre, Hexagono_pre_Peripherals], [], [], ['color_0'], ['red'], [], [], [], PoseOut)</l>
+<c></c>
+<c>* -------------------------------------------------------------</c>
+<c>* CONFIGURAR Y ABRIR CÁMARA</c>
+<c>* -------------------------------------------------------------</c>
+<c></c>
+<c>* In order to list all available devices on the network, call 'info_framegrabber'.</c>
+<l>info_framegrabber ('GigEVision2', 'info_boards', Information, device_list)</l>
+<c></c>
+<c>* Connection requires to input the device's ID. </c>
+<l>device_id := '48b02dfc29f0_Photoneo_MotionCam3DColorM'</l>
+<l>user_configuration := 'UserSet1'</l>
+<c></c>
+<l>sensor_configuration (device_id, user_configuration, acq_handle, current_userset, output_mode, packet_size_before, packet_size_after)</l>
+<c></c>
+<c>* -------------------------------------------------------------</c>
+<c>* DISPARAR Y PROCESAR</c>
+<c>* -------------------------------------------------------------</c>
+<c></c>
+<c>* Iniciamos </c>
+<l>grab_image_start (acq_handle, -1) </l>
+<c></c>
+<c>*Lanzamos disparo</c>
+<l>set_framegrabber_param (acq_handle, 'TriggerSoftware', 1)</l>
+<c></c>
+<c>*Recogemos el payload multipart</c>
+<l>grab_data_async (payload, region, contour, acq_handle, 5000, data)</l>
+<c>* Nota: payload es una tupla de objetos que contiene múltiples imágenes o canales de datos que la cámara devuelve en un solo disparo (grabbed image data).</c>
+<c></c>
+<l>count_obj(payload, num_channels)</l>
+<c></c>
+<c>*CANALES DE LA IMAGEN:</c>
+<c></c>
+<l>channels_acquisition (payload, intensity, intensity_red, intensity_green, intensity_blue, intensity_gray, pointcloud_x, pointcloud_y, pointcloud_z, rows, columns, intensity_values)</l>
+<c></c>
+<c>* Create 3D object model and set points.</c>
+<l>xyz_to_object_model_3d (pointcloud_x, pointcloud_y, pointcloud_z, scene_object_model_3d)</l>
+<c></c>
+<c>* Rellenar directamente con los valores de rotación + traslación (matriz 3x4)</c>
+<c>* Valores de la matriz de transformación de PhoXi (Camera → Point Cloud Space)</c>
+<l>R00 := 1.000</l>
+<l>R01 := -0.006</l>
+<l>R02 := -0.008</l>
+<l>T0  := 307.343</l>
+<c></c>
+<l>R10 := -0.004</l>
+<l>R11 := -0.978</l>
+<l>R12 := 0.208</l>
+<l>T1  := -31.339</l>
+<c></c>
+<l>R20 := -0.009</l>
+<l>R21 := -0.208</l>
+<l>R22 := -0.978</l>
+<l>T2  := 876.472</l>
+<c></c>
+<c>* Construir matriz homogénea 4x4</c>
+<l>HomMat3D := [R00, R01, R02, T0, \
+             R10, R11, R12, T1, \
+             R20, R21, R22, T2]</l>
+<c></c>
+<c>*Aplicar matriz de transformación a la nube de la escena para pasarlo al sistema de coordenadas de PhoXi</c>
+<l>affine_trans_object_model_3d (scene_object_model_3d, HomMat3D, scene_object_model_3d_aligned)</l>
+<c></c>
+<c>* Add texture (intensity) to the point cloud in the 3D model.</c>
+<l>set_object_model_3d_attrib_mod (scene_object_model_3d_aligned, '&amp;intensity', 'points', intensity_values)</l>
+<c></c>
+<c>*Escalar la nube de la escena capturada de mm a m</c>
+<l>hom_mat3d_identity (HomMat3DIdentity)</l>
+<l>hom_mat3d_scale (HomMat3DIdentity, 0.001, 0.001, 0.001, 0, 0, 0, HomMat3DScale)</l>
+<l>affine_trans_object_model_3d (scene_object_model_3d_aligned, HomMat3DScale, scene_object_model_3d_scaled)</l>
+<c></c>
+<c>*Obtenemos información sobre la bounding box de toda la escena</c>
+<l>get_object_model_3d_params (scene_object_model_3d_scaled, 'bounding_box1', BoundingBox)</l>
+<c></c>
+<c>* Tolerancia de valores en "Z" - Rango de selección de puntos (quitar suelo)</c>
+<l>Min := 0.0001</l>
+<l>Max:= 0.85</l>
+<l>select_points_object_model_3d (scene_object_model_3d_scaled, 'point_coord_z', Min, Max, scene_object_model_3d_clean)</l>
+<c></c>
+<c>* Visualize the point cloud with intensity</c>
+<l>Title := 'VISUALIZACIÓN DE CAPTURA'</l>
+<l>Instructions[0] := 'Rotate: Left button'</l>
+<l>Instructions[1] := 'Zoom: Shift + left button'</l>
+<l>Instructions[2] := 'Move: Ctrl + left button'</l>
+<c></c>
+<l>visualize_object_model_3d (WindowHandle, scene_object_model_3d_clean, [], [], ['intensity'], ['&amp;intensity'], [Title], [], [Instructions], pose_out)</l>
+<c></c>
+<c>*Cálculo de las normales sobre la escena 3D</c>
+<l>surface_normals_object_model_3d (scene_object_model_3d_clean, 'mls', [], [], scene_object_model_3d_with_normals)</l>
+<c></c>
+<c>* -------------------------------------------------------------</c>
+<c>* REGISTRO 3D</c>
+<c>* -------------------------------------------------------------</c>
+<c></c>
+<c>*Buscamos la superficie de interés dentro de la escena (modelo respecto al entorno de la escena) → Transformaciones partiendo del modelo base hacia la escena</c>
+<l>find_surface_model(Hexagono_post, scene_object_model_3d_with_normals, 0.02, 0.9, 0.17, 'true', ['num_matches', 'sparse_pose_refinement', 'dense_pose_refinement'], [20, 'true', 'true'], Pose_finded, Score, SurfaceMatchingResultID)</l>
+<c>*Decreasing RelSamplingDistance leads to more sampled points, and in turn to a more stable but slower matching: distancia entre puntos muestreados (0&lt;value&lt;1).</c>
+<c>*Increasing KeyPointFraction means that more key points are selected from the scene, resulting in a slower but more stable matching: % de keypoints (0&lt;value&lt;1).</c>
+<c>*Only matches with a score exceeding the value of MinScore are returned: umbral mínimo para aceptar un match (0&lt;value&lt;1).</c>
+<c></c>
+<l>find_surface_model(Hexagono_post_Peripherals, scene_object_model_3d_with_normals, 0.02, 0.9, 0.2, 'true', ['num_matches', 'sparse_pose_refinement', 'dense_pose_refinement'], [20, 'true', 'true'], Pose_finded_Peripherals, Score_Peripherals, SurfaceMatchingResultID_Peripherals)</l>
+<c></c>
+<c></c>
+<c></c>
+<c>*Aplicamos la pose obtenida al modelo CAD a analizar y visualizamos</c>
+<l>rigid_trans_object_model_3d (Hexagono_pre, Pose_finded, ObjectModel3DRigidTrans)</l>
+<l>get_object_model_3d_params(ObjectModel3DRigidTrans,  'center', Object_Centroid) </l>
+<l>get_object_model_3d_params(ObjectModel3DRigidTrans,  'bounding_box1', Object_Bounding_Box) </l>
+<c></c>
+<c>*Aplicamos la pose obtenida al modelo CAD de periféricos (mazarotas, etc.)</c>
+<l>rigid_trans_object_model_3d (Hexagono_pre_Peripherals, Pose_finded_Peripherals, ObjectModel3DRigidTrans_Peripherals)</l>
+<c></c>
+<c>*Aplicamos la pose obtenida al modelo CAD de puntos</c>
+<l>rigid_trans_object_model_3d (puntos_Seleccionados_Hexagono_pre, Pose_finded, ObjectModel3DRigidTrans_puntos)</l>
+<c></c>
+<c></c>
+<c>*Visualizamos el registro 3D</c>
+<l>Title_2 := 'VISUALIZACIÓN DE REGISTRO 3D'</l>
+<c></c>
+<l>*visualize_object_model_3d(WindowHandle, [scene_object_model_3d_with_normals, ObjectModel3DRigidTrans, ObjectModel3DRigidTrans_Peripherals, ObjectModel3DRigidTrans_puntos], [], [],  ['color_0', 'color_1', 'color_2', 'color_3', 'color_4','disp_pose'], ['red','green','blue','yellow', 'orange','true'],[], [], [], Pose3DVisualization)</l>
+<l>visualize_object_model_3d(WindowHandle, [scene_object_model_3d_with_normals, ObjectModel3DRigidTrans, ObjectModel3DRigidTrans_Peripherals], [], [],  ['color_0', 'color_1', 'color_2', 'disp_pose'], ['red', 'blue', 'yellow', 'true'],[], [], [], Pose3DVisualization)</l>
+<l>*visualize_object_model_3d(WindowHandle, [scene_object_model_3d_with_normals, ObjectModel3DRigidTrans, ObjectModel3DRigidTrans_Peripherals], [], [],  ['color_0', 'color_1', 'color_2', 'color_3', 'color_4','disp_pose'], ['red','green','blue','yellow', 'orange','true'],[], [], [], Pose3DVisualization)</l>
+<c></c>
+<c></c>
+<c>*Debugging</c>
+<l>debug_find_surface_model (Hexagono_post, Hexagono_pre, scene_object_model_3d_with_normals, SurfaceMatchingResultID, CreateSurfaceModelParamName, CreateSurfaceModelParamValue, FindSurfaceModelParamName, FindSurfaceModelParamValue)</l>
+<c></c>
+<c></c>
+<l>clear_object_model_3d (scene_object_model_3d_with_normals)</l>
+<l>close_framegrabber (acq_handle)</l>
+<c></c>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+<procedure name="device_configuration">
+<interface>
+<ic>
+<par name="device_id" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="acq_handle" base_type="ctrl" dimension="0"/>
+<par name="current_userset" base_type="ctrl" dimension="0"/>
+<par name="output_mode" base_type="ctrl" dimension="0"/>
+<par name="coord_selector" base_type="ctrl" dimension="0"/>
+<par name="packet_size_before" base_type="ctrl" dimension="0"/>
+<par name="packet_size_after" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c></c>
+</body>
+<docu id="device_configuration">
+<parameters>
+<parameter id="acq_handle"/>
+<parameter id="coord_selector"/>
+<parameter id="current_userset"/>
+<parameter id="device_id"/>
+<parameter id="output_mode"/>
+<parameter id="packet_size_after"/>
+<parameter id="packet_size_before"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="sensor_configuration">
+<interface>
+<ic>
+<par name="device_id" base_type="ctrl" dimension="0"/>
+<par name="user_configuration" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="acq_handle" base_type="ctrl" dimension="0"/>
+<par name="current_userset" base_type="ctrl" dimension="0"/>
+<par name="output_mode" base_type="ctrl" dimension="0"/>
+<par name="packet_size_before" base_type="ctrl" dimension="0"/>
+<par name="packet_size_after" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c>*Open and configure an image acquisition device.</c>
+<l>open_framegrabber ('GigEVision2', 0, 0, 0, 0, 0, 0, 'progressive', -1, 'default', -1, 'false', 'default', device_id, 0, -1, acq_handle)</l>
+<c>*Nota: acq_handle → Handle of the opened image acquisition device to be used.</c>
+<c></c>
+<c>* Cargar la configuración del perfil de la cámara</c>
+<l>set_framegrabber_param (acq_handle, 'UserSetSelector', user_configuration)</l>
+<l>set_framegrabber_param (acq_handle, 'UserSetLoad', 1)</l>
+<l>get_framegrabber_param (acq_handle, 'UserSetSelector', current_userset)</l>
+<l>get_framegrabber_param (acq_handle, 'Scan3dOutputMode', output_mode)</l>
+<c></c>
+<c>* HALCON sets packet size according MTU of the hosts network interface.</c>
+<c>* This causes issues with gvsp. Need to call negotiation function explicitly.</c>
+<l>get_framegrabber_param (acq_handle, 'GevSCPSPacketSize', packet_size_before)</l>
+<l>set_framegrabber_param (acq_handle, '[Stream]DeviceStreamChannelNegotiatePacketSize', 1)</l>
+<l>get_framegrabber_param (acq_handle, 'GevSCPSPacketSize', packet_size_after)</l>
+<c></c>
+<c>* 'MultiPart' payload format is recommended (muchos canales).</c>
+<l>set_framegrabber_param (acq_handle, 'TestPayloadFormatMode', 'MultiPart')</l>
+<c></c>
+<c>* Adjust default timeout depending on payload size and network speed.</c>
+<l>set_framegrabber_param (acq_handle, 'grab_timeout', 5000)</l>
+<c></c>
+<c>* Select software trigger.</c>
+<l>set_framegrabber_param (acq_handle, 'AcquisitionMode', 'Continuous')</l>
+<l>set_framegrabber_param (acq_handle, 'TriggerSelector', 'FrameStart')</l>
+<l>set_framegrabber_param (acq_handle, 'TriggerMode', 'On')</l>
+<l>set_framegrabber_param (acq_handle, 'TriggerSource', 'Software')</l>
+<l>return ()</l>
+</body>
+<docu id="sensor_configuration">
+<parameters>
+<parameter id="acq_handle"/>
+<parameter id="current_userset"/>
+<parameter id="device_id"/>
+<parameter id="output_mode"/>
+<parameter id="packet_size_after"/>
+<parameter id="packet_size_before"/>
+<parameter id="user_configuration"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="channels_acquisition">
+<interface>
+<io>
+<par name="payload" base_type="iconic" dimension="0"/>
+</io>
+<oo>
+<par name="intensity" base_type="iconic" dimension="0"/>
+<par name="intensity_red" base_type="iconic" dimension="0"/>
+<par name="intensity_green" base_type="iconic" dimension="0"/>
+<par name="intensity_blue" base_type="iconic" dimension="0"/>
+<par name="intensity_gray" base_type="iconic" dimension="0"/>
+<par name="pointcloud_x" base_type="iconic" dimension="0"/>
+<par name="pointcloud_y" base_type="iconic" dimension="0"/>
+<par name="pointcloud_z" base_type="iconic" dimension="0"/>
+</oo>
+<oc>
+<par name="rows" base_type="ctrl" dimension="0"/>
+<par name="columns" base_type="ctrl" dimension="0"/>
+<par name="intensity_values" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c>*Canal 1: imagen de intensidad (RGB o monocromo).</c>
+<l>select_obj (payload, intensity, 1)</l>
+<c>* Decompose RGB image (in case of ColorCam).</c>
+<l>decompose3 (intensity, intensity_red, intensity_green, intensity_blue)</l>
+<l>rgb3_to_gray (intensity_red, intensity_green, intensity_blue, intensity_gray)</l>
+<c>*Obtenemos coordenadas 3D de los píxeles válidos (tienen Z)  y el valor de intensidad de esos puntos</c>
+<l>get_region_points (intensity_gray, rows, columns)</l>
+<c>*Access the gray values of an image object.</c>
+<l>get_grayval (intensity_gray, rows, columns, intensity_values)</l>
+<c></c>
+<c>*Canales 2, 3 y 4: valores X, Y, Z de la nube de puntos 3D.</c>
+<l>select_obj (payload, pointcloud_x, 2)</l>
+<l>select_obj (payload, pointcloud_y, 3)</l>
+<l>select_obj (payload, pointcloud_z, 4)</l>
+<l>return ()</l>
+</body>
+<docu id="channels_acquisition">
+<parameters>
+<parameter id="columns"/>
+<parameter id="intensity"/>
+<parameter id="intensity_blue"/>
+<parameter id="intensity_gray"/>
+<parameter id="intensity_green"/>
+<parameter id="intensity_red"/>
+<parameter id="intensity_values"/>
+<parameter id="payload"/>
+<parameter id="pointcloud_x"/>
+<parameter id="pointcloud_y"/>
+<parameter id="pointcloud_z"/>
+<parameter id="rows"/>
+</parameters>
+</docu>
+</procedure>
+<procedure name="read_create_surface_model">
+<interface>
+<ic>
+<par name="file_name_model_3d" base_type="ctrl" dimension="0"/>
+<par name="units" base_type="ctrl" dimension="0"/>
+</ic>
+<oc>
+<par name="Hexagono_pre" base_type="ctrl" dimension="0"/>
+<par name="Status1" base_type="ctrl" dimension="0"/>
+<par name="Hexagono_post" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<c>*Pre sirve para mostrar y transformar</c>
+<l>read_object_model_3d(file_name_model_3d, units, [], [], Hexagono_pre, Status1) </l>
+<c>*Post sirve para buscar dentro de la escena</c>
+<l>create_surface_model (Hexagono_pre, 0.03, 'model_invert_normals', 'false', Hexagono_post)</l>
+<l>return ()</l>
+</body>
+<docu id="read_create_surface_model">
+<parameters>
+<parameter id="Hexagono_post"/>
+<parameter id="Hexagono_pre"/>
+<parameter id="Status1"/>
+<parameter id="file_name_model_3d"/>
+<parameter id="units"/>
+</parameters>
+</docu>
+</procedure>
+</hdevelop>
